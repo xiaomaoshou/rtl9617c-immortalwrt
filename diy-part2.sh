@@ -55,6 +55,33 @@ else
   echo "::warning::files/www/iptv.m3u8 不存在，固件将不含 IPTV 列表"
 fi
 
+
+# ---------------------------------------------------------
+# 3. FTTR Rust package compatibility with the tree's Rust toolchain
+#    openwrt-fttr (feed) still uses the legacy feed rust helper, whose
+#    RUST_ARCH_DEPENDS contains "@!USE_RUST_TOOLCHAIN". With the official
+#    workflow's CONFIG_USE_RUST_TOOLCHAIN=y this hides openwrt-fttr and
+#    luci-app-fttr from Kconfig, so they are never built although the
+#    TYFZA1 DEVICE_PACKAGES require them.  Adapt the package to the root
+#    rust-package.mk (same Rust version, official toolchain).
+# ---------------------------------------------------------
+patch_fttr_rust_toolchain() {
+  local mf
+  for mf in \
+    feeds/rtl9617c/openwrt-fttr/fttr/Makefile \
+    fttr_core-feed/fttr/Makefile \
+    feeds/fttr_core/fttr/Makefile; do
+    [ -f "$mf" ] || continue
+    if grep -q 'feeds/packages/lang/rust/rust-package.mk' "$mf"; then
+      sed -i 's#include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk#include $(INCLUDE_DIR)/rust-package.mk#' "$mf"
+      sed -i 's#PKG_BUILD_DEPENDS:=rust/host#PKG_BUILD_DEPENDS:=#g' "$mf"
+      sed -i 's#DEPENDS:=$(RUST_ARCH_DEPENDS) #DEPENDS:=$(RUST_PKG_DEPENDS) #' "$mf"
+      echo "✅ adapted openwrt-fttr Rust helper: $mf"
+    fi
+  done
+}
+patch_fttr_rust_toolchain
+
 echo "=========================================="
 echo "diy-part2.sh 完成"
 echo "=========================================="
