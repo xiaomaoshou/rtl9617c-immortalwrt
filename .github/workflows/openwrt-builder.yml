@@ -1193,6 +1193,38 @@ jobs:
         body_path: release.txt
         files: ${{ env.FIRMWARE }}/*
 
+    - name: Upload optional dae/honk packages
+      uses: actions/upload-artifact@main
+      if: steps.compile.outputs.status == 'success' && !cancelled()
+      with:
+        name: Taurus_optional_packages${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+        path: |
+          bin/packages/aarch64_cortex-a53/base/dae-*.apk
+          bin/packages/aarch64_cortex-a53/base/honk-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-app-dae-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-app-honk-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-lib-daeuniverse-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-i18n-daeuniverse-*-*.apk
+          bin/packages/aarch64_cortex-a53/base/vmlinux-btf-*.apk
+        if-no-files-found: error
+
+    - name: Upload optional dae/honk packages to release
+      uses: softprops/action-gh-release@master
+      if: steps.tag.outputs.status == 'success' && !cancelled()
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ steps.tag.outputs.release_tag }}
+        files: |
+          bin/packages/aarch64_cortex-a53/base/dae-*.apk
+          bin/packages/aarch64_cortex-a53/base/honk-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-app-dae-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-app-honk-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-lib-daeuniverse-*.apk
+          bin/packages/aarch64_cortex-a53/base/luci-i18n-daeuniverse-*-*.apk
+          bin/packages/aarch64_cortex-a53/base/vmlinux-btf-*.apk
+        fail_on_unmatched_files: false
+
     - name: Delete workflow runs
       if: (!cancelled())
       uses: Mattraks/delete-workflow-runs@main
