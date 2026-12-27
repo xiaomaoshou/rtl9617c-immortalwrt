@@ -254,20 +254,9 @@ else
   exit 1
 fi
 
-FTTR_LUCI_FEED="${GITHUB_WORKSPACE:-$PWD}/fttr_luci-feed"
-if ! clone https://github.com/crysister/luci-app-rtl9617c-fttr.git "$FTTR_LUCI_FEED" package; then
-  echo "::error::luci-app-rtl9617c-fttr (package) 拉取失败"
-  exit 1
-fi
-if [ -f "$FTTR_LUCI_FEED/Makefile" ]; then
-  if ! grep -q 'src-link fttr_luci ' feeds.conf.default; then
-    echo "src-link fttr_luci $FTTR_LUCI_FEED" >> feeds.conf.default
-    echo "✅ 已追加 FTTR LuCI feed: $FTTR_LUCI_FEED"
-  fi
-else
-  echo "::error::$FTTR_LUCI_FEED/Makefile 不存在"
-  exit 1
-fi
+# luci-app-fttr is already provided by feeds/rtl9617c (rtl9617c-packages submodule).
+# Do not add a separate src-link feed: scripts/feeds cannot parse a bare package dir
+# as a feed and reports "index missing". Keep the feed from rtl9617c only.
 
 # ---------------------------------------------------------
 # 插件开关
