@@ -14,15 +14,12 @@
 
 # ---------------------------------------------------------------
 # for-zhangbin 插件组合
-luci-app-frpc
-frpc
-luci-app-zerotier
-zerotier
 
 # 硬件转发 / 隧道 / BBR 基础链路
 kmod-nf-flow
 kmod-nft-offload
 kmod-nft-tproxy
+vmlinux-btf
 kmod-wireguard
 kmod-tcp-bbr
 
@@ -51,8 +48,6 @@ ucode-mod-lua
 !dnsmasq_full_ipset
 dnsmasq
 ip-full
-luci-i18n-frpc-zh-cn
-luci-i18n-zerotier-zh-cn
 luci-app-upnp
 luci-i18n-upnp-zh-cn
 kmod-nft-bridge
@@ -96,8 +91,6 @@ kmod-ip6tables
 kmod-ipt-nat6
 kmod-dummy
 libopenssl-conf
-luci-app-filebrowser
-luci-i18n-filebrowser-zh-cn
 ipset
 nftables-json
 !docker
