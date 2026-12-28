@@ -66,8 +66,8 @@ fi
 sync_fttr_lazulikao() {
   local backend="feeds/rtl9617c/openwrt-fttr"
   local frontend="feeds/rtl9617c/luci-app-fttr"
-  local bsha="d547c7f9a2a7e4962a8885c127cf3bb378068c72"
-  local fsha="bbf9f054d9b136210ad96dcbe86366ad72fae873"
+  local bsha="8c273b41eea19b69611533669bd0b1585d39be85"
+  local fsha="89f042c795ca396f2e6c87e5d0df8fe7707ddb20"
 
   if [ -d "$backend/.git" ] || [ -f "$backend/.git" ]; then
     git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git main
