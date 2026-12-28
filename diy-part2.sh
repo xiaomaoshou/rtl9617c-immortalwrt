@@ -56,6 +56,44 @@ else
 fi
 
 
+
+# ---------------------------------------------------------
+# 4. Test branch: follow LazuliKao upstream FTTR backend/frontend
+#    pinned commits; re-apply TYFZA1 TARGET_taurus compatibility
+#    because this tree's target symbol is TARGET_taurus, not the
+#    upstream's TARGET_rtl9617c.
+# ---------------------------------------------------------
+sync_fttr_lazulikao() {
+  local backend="feeds/rtl9617c/openwrt-fttr"
+  local frontend="feeds/rtl9617c/luci-app-fttr"
+  local bsha="d547c7f9a2a7e4962a8885c127cf3bb378068c72"
+  local fsha="bbf9f054d9b136210ad96dcbe86366ad72fae873"
+
+  if [ -d "$backend/.git" ] || [ -f "$backend/.git" ]; then
+    git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git main
+    git -C "$backend" checkout -f FETCH_HEAD
+    [ "$(git -C "$backend" rev-parse HEAD)" = "$bsha" ] || {
+      echo "ERROR: LazuliKao openwrt-fttr pin mismatch"
+      exit 1
+    }
+    sed -i 's/TARGET_rtl9617c/TARGET_taurus || TARGET_rtl9617c/g' "$backend/fttr/Makefile"
+    sed -i 's/@TARGET_rtl9617c/@(TARGET_taurus||TARGET_rtl9617c)/g' "$backend/tyfza1-cane-fpga/Makefile"
+    echo "✅ FTTR backend -> LazuliKao $bsha (TARGET_taurus compatible)"
+  fi
+
+  if [ -d "$frontend/.git" ] || [ -f "$frontend/.git" ]; then
+    git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git package
+    git -C "$frontend" checkout -f FETCH_HEAD
+    git -C "$frontend" clean -ffdx
+    [ "$(git -C "$frontend" rev-parse HEAD)" = "$fsha" ] || {
+      echo "ERROR: LazuliKao luci-app-fttr pin mismatch"
+      exit 1
+    }
+    echo "✅ FTTR LuCI -> LazuliKao $fsha"
+  fi
+}
+sync_fttr_lazulikao
+
 # ---------------------------------------------------------
 # 3. FTTR Rust package compatibility with the tree's Rust toolchain
 #    openwrt-fttr (feed) still uses the legacy feed rust helper, whose
@@ -72,7 +110,8 @@ patch_fttr_rust_toolchain() {
     fttr_core-feed/fttr/Makefile \
     feeds/fttr_core/fttr/Makefile; do
     [ -f "$mf" ] || continue
-    if grep -q 'feeds/packages/lang/rust/rust-package.mk' "$mf"; then
+    if grep -q 'feeds/packages/lang/rust/rust-package.mk' "$mf" && \
+       ! grep -q 'include $(INCLUDE_DIR)/rust-package.mk' "$mf"; then
       sed -i 's#include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk#include $(INCLUDE_DIR)/rust-package.mk#' "$mf"
       sed -i 's#PKG_BUILD_DEPENDS:=rust/host#PKG_BUILD_DEPENDS:=#g' "$mf"
       sed -i 's#DEPENDS:=$(RUST_ARCH_DEPENDS) #DEPENDS:=$(RUST_PKG_DEPENDS) #' "$mf"
