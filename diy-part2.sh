@@ -70,8 +70,9 @@ sync_fttr_lazulikao() {
   local fsha="89f042c795ca396f2e6c87e5d0df8fe7707ddb20"
 
   if [ -d "$backend/.git" ] || [ -f "$backend/.git" ]; then
-    git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git main
-    git -C "$backend" checkout -f FETCH_HEAD
+    git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git "$bsha" || \
+      git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git main
+    git -C "$backend" checkout -f "$bsha"
     [ "$(git -C "$backend" rev-parse HEAD)" = "$bsha" ] || {
       echo "ERROR: LazuliKao openwrt-fttr pin mismatch"
       exit 1
@@ -82,8 +83,9 @@ sync_fttr_lazulikao() {
   fi
 
   if [ -d "$frontend/.git" ] || [ -f "$frontend/.git" ]; then
-    git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git package
-    git -C "$frontend" checkout -f FETCH_HEAD
+    git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git "$fsha" || \
+      git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git package
+    git -C "$frontend" checkout -f "$fsha"
     git -C "$frontend" clean -ffdx
     [ "$(git -C "$frontend" rev-parse HEAD)" = "$fsha" ] || {
       echo "ERROR: LazuliKao luci-app-fttr pin mismatch"
