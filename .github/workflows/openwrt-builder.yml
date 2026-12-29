@@ -1241,15 +1241,20 @@ jobs:
       if: env.UPLOAD_RELEASE == 'true' && !cancelled()
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        CURRENT_TAG: ${{ steps.tag.outputs.release_tag }}
       run: |
         echo "现有 release："
         gh release list --limit 100
         # 落文件再 while read：管道会进子 shell；且 `[ -z "$x" ] && continue`
         # 在 bash -e 下整条返回 1 会直接杀脚本，必须写成 if。
-        gh release list --limit 100 --json tagName,createdAt \
-          --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' > /tmp/old-tags.txt
+        # 按 publishedAt 排序：createdAt 是 tag 指向 commit 的时间，会把刚发的 release 排到最后误删。
+        gh release list --limit 100 --json tagName,publishedAt \
+          --jq 'sort_by(.publishedAt) | reverse | .[3:] | .[].tagName' > /tmp/old-tags.txt
         while IFS= read -r tag; do
           if [ -z "$tag" ]; then
+            continue
+          fi
+          if [ "$tag" = "$CURRENT_TAG" ]; then
             continue
           fi
           echo "删除旧 release: $tag"
