@@ -66,8 +66,9 @@ fi
 sync_fttr_lazulikao() {
   local backend="feeds/rtl9617c/openwrt-fttr"
   local frontend="feeds/rtl9617c/luci-app-fttr"
-  local bsha="8c273b41eea19b69611533669bd0b1585d39be85"
-  local fsha="89f042c795ca396f2e6c87e5d0df8fe7707ddb20"
+  local bsha="e5c52fbe13e06a6da3dfe3b0d2ecbb529f0551be"
+  # fsha: luci-app-fttr main 225f8fa 本地按上游 package:generate 生成（上游 package 分支 CI 尚在排队）
+  local fsha="82e9f95bad1560b9a490d2927a4b8c8133b9f02e"
 
   if [ -d "$backend/.git" ] || [ -f "$backend/.git" ]; then
     git -C "$backend" fetch https://github.com/LazuliKao/openwrt-fttr.git "$bsha" || \
@@ -83,8 +84,8 @@ sync_fttr_lazulikao() {
   fi
 
   if [ -d "$frontend/.git" ] || [ -f "$frontend/.git" ]; then
-    git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git "$fsha" || \
-      git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git package
+    git -C "$frontend" fetch https://github.com/xiaomaoshou/rtl9617c-immortalwrt.git refs/tags/fttr-ui-package-225f8fa || \
+      git -C "$frontend" fetch https://github.com/LazuliKao/luci-app-fttr.git "$fsha"
     git -C "$frontend" checkout -f "$fsha"
     git -C "$frontend" clean -ffdx
     [ "$(git -C "$frontend" rev-parse HEAD)" = "$fsha" ] || {
